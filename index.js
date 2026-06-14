@@ -1,5 +1,9 @@
 const fs = require("fs");
 require("dotenv").config();
+const compressRoute = require("./routes/compress");
+const mergeRoute = require("./routes/merge");
+const wordToPdfRoute = require("./routes/wordToPdf");
+const jpgToPdfRoute = require("./routes/jpgToPdf");
 
 const path = require("path");
 const ILovePDFApi = require("@ilovepdf/ilovepdf-nodejs");
@@ -8,6 +12,7 @@ const ILovePDFFile = require("@ilovepdf/ilovepdf-nodejs/ILovePDFFile");
 const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
+const router = express.Router();
 
 const app = express();
 
@@ -59,42 +64,11 @@ app.post("/upload", upload.single("pdf"), (req, res) => {
   });
 });
 
-app.post("/compress", upload.single("pdf"), async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({
-        success: false,
-        message: "No file uploaded",
-      });
-    }
+app.use("/compress", compressRoute(instance, upload));
+app.use("/merge", mergeRoute(instance, upload));
+app.use("/word-to-pdf", wordToPdfRoute(instance, upload));
+app.use("/jpg-to-pdf", jpgToPdfRoute(instance, upload));
 
-    const task = instance.newTask("compress");
-
-    await task.start();
-
-    const file = new ILovePDFFile(req.file.path);
-
-    await task.addFile(file);
-
-    await task.process();
-
-    const data = await task.download();
-
-    res.setHeader("Content-Disposition", "attachment; filename=compressed.pdf");
-
-    res.setHeader("Content-Type", "application/pdf");
-
-    res.send(data);
-    
-  } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      success: false,
-      error: err.message,
-    });
-  }
-});
 
 const PORT = process.env.PORT || 5000;
 
