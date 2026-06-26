@@ -1,13 +1,12 @@
 const fs = require("fs");
 require("dotenv").config();
-const compressRoute = require("./routes/compress");
-const mergeRoute = require("./routes/merge");
-const wordToPdfRoute = require("./routes/wordToPdf");
-const jpgToPdfRoute = require("./routes/jpgToPdf");
+const connectDB = require("./config/db");
 
-const path = require("path");
+
+const reminderRoute = require("./routes/reminder");
+
 const ILovePDFApi = require("@ilovepdf/ilovepdf-nodejs");
-const ILovePDFFile = require("@ilovepdf/ilovepdf-nodejs/ILovePDFFile");
+
 
 const express = require("express");
 const cors = require("cors");
@@ -15,6 +14,7 @@ const multer = require("multer");
 const router = express.Router();
 
 const app = express();
+connectDB();
 
 const instance = new ILovePDFApi(
   process.env.PUBLIC_KEY,
@@ -26,6 +26,7 @@ if (!fs.existsSync("uploads")) {
 }
 
 app.use(cors());
+app.use(express.json());
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -64,10 +65,8 @@ app.post("/upload", upload.single("pdf"), (req, res) => {
   });
 });
 
-app.use("/compress", compressRoute(instance, upload));
-app.use("/merge", mergeRoute(instance, upload));
-app.use("/word-to-pdf", wordToPdfRoute(instance, upload));
-app.use("/jpg-to-pdf", jpgToPdfRoute(instance, upload));
+
+app.use("/reminder", reminderRoute);
 
 
 const PORT = process.env.PORT || 5000;
