@@ -1,6 +1,6 @@
 # QuickTools
 
-LIVE LINK :  t.me/master_khsr_bot
+LIVE LINK :  [t.me/master_khsr_bot](https://t.me/master_khsr_bot)
 
 QuickTools is a Telegram-based productivity suite offering on-the-fly document conversion/manipulation and scheduled reminder notifications via a Telegram Bot and Mini App ecosystem.
 
